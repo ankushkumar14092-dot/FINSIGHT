@@ -21,6 +21,14 @@ export function ExpenseBreakdownPie({
   const chartData = React.useMemo(() => data.filter((d) => d.amount > 0).slice(0, 8), [data])
   const total = chartData.reduce((sum, d) => sum + d.amount, 0)
 
+  if (!chartData.length) {
+    return (
+      <div className="flex h-[260px] w-full items-center justify-center text-sm text-muted-foreground">
+        No spending categories yet — log expenses to see the breakdown.
+      </div>
+    )
+  }
+
   return (
     <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">

@@ -7,9 +7,9 @@ const UserSchema = new Schema(
     passwordHash: { type: String, required: true },
 
     currency: { type: String, default: "INR" },
-    cashBalance: { type: Number, default: 12000 },
-    creditLimit: { type: Number, default: 5000 },
-    creditBalance: { type: Number, default: 1200 },
+    cashBalance: { type: Number, default: 0 },
+    creditLimit: { type: Number, default: 0 },
+    creditBalance: { type: Number, default: 0 },
   },
   { timestamps: true }
 )

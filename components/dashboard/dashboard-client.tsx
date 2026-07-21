@@ -142,9 +142,11 @@ export function DashboardClient() {
               What should you do now?
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-              {topMove
-                ? `Top priority: ${topMove.title}. Health score ${healthScore}/100 (${decisions.health.label}).`
-                : "Ranked next steps from your full financial picture."}
+              {decisions.isEmpty
+                ? "Your account is empty. Add transactions, a budget, or a goal to unlock personalized moves."
+                : topMove
+                  ? `Top priority: ${topMove.title}. Health score ${healthScore}/100 (${decisions.health.label}).`
+                  : "Ranked next steps from your full financial picture."}
             </p>
           </div>
           <div className="flex shrink-0 justify-start lg:justify-end">
@@ -297,10 +299,12 @@ export function DashboardClient() {
                 <Card className="flex h-full flex-col rounded-2xl border-border bg-card p-5 shadow-premium">
                   <div className="mb-1 text-sm font-semibold text-foreground">Risk Meter</div>
                   <div className="mb-3 text-xs text-muted-foreground">
-                    Utilization {summary.risk.creditUtilization}% · Score {summary.risk.riskScore}/100
+                    {summary.isEmpty
+                      ? "Add credit or spending data to score risk"
+                      : `Utilization ${summary.risk.creditUtilization}% · Score ${summary.risk.riskScore}/100`}
                   </div>
                   <div className="flex flex-1 items-center justify-center">
-                    <RiskGauge value={summary.risk.riskScore} />
+                    <RiskGauge value={summary.risk.riskScore} empty={Boolean(summary.isEmpty)} />
                   </div>
                 </Card>
               </MotionPanel>
@@ -322,7 +326,11 @@ export function DashboardClient() {
               <MotionPanel delay={0.1} className="h-full">
                 <Card className="flex h-full flex-col rounded-2xl border-border bg-card p-5 shadow-premium">
                   <div className="mb-1 text-sm font-semibold text-foreground">Investment Growth</div>
-                  <div className="mb-3 text-xs text-muted-foreground">Simulated portfolio growth (6 months)</div>
+                  <div className="mb-3 text-xs text-muted-foreground">
+                    {summary.charts.investmentGrowth.length
+                      ? "Projected from your current holdings (6 months)"
+                      : "Appears after you add investments"}
+                  </div>
                   <div className="min-h-[240px] flex-1">
                     <InvestmentGrowthLine data={summary.charts.investmentGrowth} />
                   </div>

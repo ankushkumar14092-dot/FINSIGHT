@@ -29,11 +29,19 @@ export async function GET(req: Request) {
   const month = url.searchParams.get("month") ?? monthKey()
 
   await dbConnect()
-  const budget =
-    (await Budget.findOne({ userId: auth.sub, month }).lean()) ??
-    (await Budget.create({ userId: auth.sub, month, totalBudget: 2000, categoryBudgets: {} }).then((b) =>
-      b.toObject()
-    ))
+  const budget = await Budget.findOne({ userId: auth.sub, month }).lean()
+
+  if (!budget) {
+    return NextResponse.json({
+      budget: {
+        id: null,
+        month,
+        totalBudget: 0,
+        categoryBudgets: {},
+        updatedAt: null,
+      },
+    })
+  }
 
   return NextResponse.json({
     budget: {

@@ -71,6 +71,11 @@ export function UPIPaymentsCard({ data }: { data: UPIPaymentsData }) {
 
       <div className="space-y-2">
         <div className="text-xs font-medium text-muted-foreground">Recent transactions</div>
+        {data.recent.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
+            No payments yet — add a transaction to see activity here.
+          </div>
+        ) : null}
         {data.recent.slice(0, 5).map((payment, idx) => (
           <motion.div
             key={payment.id}

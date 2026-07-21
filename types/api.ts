@@ -51,6 +51,7 @@ export type DashboardSummary = {
       date: string
     }>
   }
+  isEmpty?: boolean
 }
 
 export type InsightsResponse = {
@@ -71,6 +72,7 @@ export type DecisionsResponse = {
   risks: RiskItem[]
   invest: InvestSuggestion
   disclaimer: string
+  isEmpty?: boolean
 }
 
 export type TransactionDto = {

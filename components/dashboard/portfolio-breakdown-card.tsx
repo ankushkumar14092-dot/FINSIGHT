@@ -50,67 +50,75 @@ export function PortfolioBreakdownCard({ data }: { data: PortfolioData }) {
         </div>
       </div>
 
-      <div className="h-[280px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Tooltip
-              contentStyle={{
-                background: "hsl(var(--popover))",
-                border: "1px solid hsl(var(--border))",
-                borderRadius: 16,
-                padding: "12px",
-                color: "#ffffff",
-              }}
-              labelStyle={{ color: "#ffffff" }}
-              formatter={(value: number | string | undefined) => {
-                const amount = Math.round(Number(value ?? 0))
-                const pct = ((amount / total) * 100).toFixed(1)
-                return [`₹${amount.toLocaleString('en-IN')} (${pct}%)`, "Amount"]
-              }}
-            />
-            <Pie
-              data={chartData}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              innerRadius={70}
-              outerRadius={100}
-              paddingAngle={3}
-            >
-              {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Pie>
-            <Legend
-              verticalAlign="bottom"
-              height={36}
-              formatter={(value) => {
-                const item = chartData.find((d) => d.name === value)
-                const pct = item ? ((item.value / total) * 100).toFixed(1) : "0"
-                return `${value} (${pct}%)`
-              }}
-              wrapperStyle={{ paddingTop: "12px" }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
+      {total <= 0 ? (
+        <div className="flex h-[280px] w-full items-center justify-center text-sm text-muted-foreground">
+          No portfolio holdings yet.
+        </div>
+      ) : (
+        <>
+          <div className="h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Tooltip
+                  contentStyle={{
+                    background: "hsl(var(--popover))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: 16,
+                    padding: "12px",
+                    color: "#ffffff",
+                  }}
+                  labelStyle={{ color: "#ffffff" }}
+                  formatter={(value: number | string | undefined) => {
+                    const amount = Math.round(Number(value ?? 0))
+                    const pct = ((amount / total) * 100).toFixed(1)
+                    return [`₹${amount.toLocaleString("en-IN")} (${pct}%)`, "Amount"]
+                  }}
+                />
+                <Pie
+                  data={chartData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={70}
+                  outerRadius={100}
+                  paddingAngle={3}
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Legend
+                  verticalAlign="bottom"
+                  height={36}
+                  formatter={(value) => {
+                    const item = chartData.find((d) => d.name === value)
+                    const pct = item ? ((item.value / total) * 100).toFixed(1) : "0"
+                    return `${value} (${pct}%)`
+                  }}
+                  wrapperStyle={{ paddingTop: "12px" }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        {chartData.slice(0, 4).map((item) => {
-          const pct = ((item.value / total) * 100).toFixed(1)
-          return (
-            <div key={item.name} className="rounded-xl border border-border/60 bg-background/40 p-2">
-              <div className="flex items-center gap-2">
-                <div className="size-3 rounded-full" style={{ backgroundColor: item.color }} />
-                <div className="text-xs text-muted-foreground">{item.name}</div>
-              </div>
-              <div className="mt-1 text-sm font-semibold">₹{item.value.toLocaleString('en-IN')}</div>
-              <div className="text-xs text-muted-foreground">{pct}%</div>
-            </div>
-          )
-        })}
-      </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {chartData.slice(0, 4).map((item) => {
+              const pct = ((item.value / total) * 100).toFixed(1)
+              return (
+                <div key={item.name} className="rounded-xl border border-border/60 bg-background/40 p-2">
+                  <div className="flex items-center gap-2">
+                    <div className="size-3 rounded-full" style={{ backgroundColor: item.color }} />
+                    <div className="text-xs text-muted-foreground">{item.name}</div>
+                  </div>
+                  <div className="mt-1 text-sm font-semibold">₹{item.value.toLocaleString("en-IN")}</div>
+                  <div className="text-xs text-muted-foreground">{pct}%</div>
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )}
       </Card>
     </motion.div>
   )

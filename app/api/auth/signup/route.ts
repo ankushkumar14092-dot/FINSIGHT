@@ -37,14 +37,15 @@ export async function POST(req: Request) {
     const passwordHash = await hashPassword(parsed.data.password)
     
     // Create new user in database
+    // Fresh accounts start empty — demo numbers only appear via "Try demo"
     const newUser = await User.create({
       name: parsed.data.name,
       email,
       passwordHash,
       currency: "INR",
-      cashBalance: 12000,
-      creditLimit: 5000,
-      creditBalance: 1200,
+      cashBalance: 0,
+      creditLimit: 0,
+      creditBalance: 0,
     })
 
     const token = signAuthToken({ sub: newUser._id.toString(), email: newUser.email, name: newUser.name })

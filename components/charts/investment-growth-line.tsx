@@ -7,6 +7,14 @@ export function InvestmentGrowthLine({
 }: {
   data: Array<{ month: string; value: number }>
 }) {
+  if (!data.length || data.every((d) => d.value === 0)) {
+    return (
+      <div className="flex h-[260px] w-full items-center justify-center text-sm text-muted-foreground">
+        No investments yet — portfolio growth appears after you add holdings.
+      </div>
+    )
+  }
+
   return (
     <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">

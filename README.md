@@ -1,8 +1,8 @@
 ## FinSight — A Unified Financial Intelligence & Decision-Support Platform
 
-FinSight is a startup-grade FinTech MVP built for hackathon demos: **JWT auth**, a **VisualPe-inspired smart financial dashboard**, **budget & expense tracking**, **investment insights**, **AI-style rule-based insights**, **smart alerts**, and an in-browser **Android simulator** preview.
+FinSight is a startup-grade FinTech MVP built for hackathon demos: **JWT auth**, a **decision-first financial dashboard**, **budget & expense tracking**, **rule-based insights**, **smart alerts**, goals, and PDF export.
 
-**Inspired by VisualPe** — Enhanced with multi-section financial views, portfolio breakdowns, assets/liabilities tracking, UPI payments visualization, and polished card-based layouts.
+**Positioning:** decision support (“what should I do now?”) — not a bank aggregator. VisualPe-style money views (assets, portfolio, UPI, charts) support the decisions; they are not the product itself.
 
 Built by **Team focus_4**.
 
@@ -12,7 +12,7 @@ Built by **Team focus_4**.
 - **Backend**: Next.js Route Handlers (Node.js runtime)
 - **DB**: MongoDB (Mongoose)
 - **Auth**: JWT (HttpOnly cookie) + bcrypt hashing
-- **Extras**: Dark/Light mode, PDF export, goal tracker, bank linking mock, biometric mock, fraud simulation alerts
+- **Extras**: Dark/Light mode, PDF export, goal tracker, bank-linking mock, biometric mock, fraud-simulation toggle
 
 ### Local setup (recommended)
 
@@ -24,10 +24,15 @@ npm install
 
 2) Configure environment variables
 
-Copy `.env.example` → `.env.local` and set:
+Copy `.env.example` → `.env.local` and set at least:
 
 - `MONGODB_URI`
 - `JWT_SECRET`
+
+Optional demo overrides:
+
+- `DEMO_EMAIL` (default `demo@finsight.app`)
+- `DEMO_PASSWORD` (default `demo12345`)
 
 3) Run MongoDB
 
@@ -56,27 +61,26 @@ npm run dev:fresh
 Or manually: `npm run dev:kill` then `npm run dev`.  
 On Windows you can also run `.\scripts\dev-fresh.ps1` in PowerShell.
 
-### Demo mode (judge-friendly)
+### Demo vs real signup
 
-On the login page, click **“Try demo (instant dashboard)”**.
+| Path | What you get |
+|------|----------------|
+| **Try demo account** (login page) | Seeds demo user + budgets, goals, transactions; rich decision story |
+| **Email signup** | Empty account — charts, risk, UPI, and recommendations stay empty until you add real data |
 
-This will:
-
-- seed a demo user into MongoDB
-- populate budgets, goals, and realistic transactions
-- log you in automatically
+On the login page, click **“Try demo account”**. That calls `/api/demo/seed` then `/api/demo/login`.
 
 ### Key routes
 
 - `/` — Landing page
 - `/login`, `/signup`, `/forgot` — Auth
-- `/dashboard` — Decision-support dashboard:
-  - **Today’s 3 moves** (ranked actions with why + impact)
+- `/dashboard` — Tabs: **Decide** / **Overview** / **Analytics** / **Activity**
+  - **Today’s moves** (ranked actions with why + impact)
   - **Explainable health score** (driver breakdown)
   - **Risk radar** (interest arbitrage, EF gap, credit stress)
   - **Invest suggestions** (only after debt & emergency-fund checks)
   - **What-if simulator** (cut spend / extra EMI / invest → score delta)
-  - VisualPe-style assets, portfolio, UPI, KPIs, charts, insights
+  - Assets, portfolio, UPI, KPIs, charts, insights (from live data; empty until you add activity)
 - `/goals` — Goal tracker
 - `/settings` — Security + integrations demo settings
 
@@ -106,6 +110,6 @@ Then open `http://localhost:3000`.
 ### Notes
 
 - Auth is **JWT in an HttpOnly cookie** (middleware guards protected routes).
-- Decision support is **deterministic and rule-based** (amounts, ranking, invest-vs-debt) — no external LLM required.
+- Decision support is **deterministic and rule-based** (amounts, ranking, invest-vs-debt) — **no LLM / OpenAI**.
+- Hardcoded demo money data applies **only** to the seeded demo account; real signups start at zero.
 - This repo ships **local-first**: no external paid APIs required for the core demo.
-

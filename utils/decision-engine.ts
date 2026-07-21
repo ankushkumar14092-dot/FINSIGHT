@@ -128,7 +128,7 @@ export function buildHealthScorecard(p: FinancialProfile): HealthScorecard {
   const activeGoals = p.goals.filter((g) => g.status === "active")
   const goalProgress =
     activeGoals.length === 0
-      ? 0.7
+      ? 0
       : activeGoals.reduce((s, g) => s + clamp(g.currentAmount / Math.max(g.targetAmount, 1), 0, 1), 0) /
         activeGoals.length
 
@@ -677,9 +677,126 @@ export type DecisionBundle = {
   risks: RiskItem[]
   invest: InvestSuggestion
   disclaimer: string
+  /** True when user has not added income/expenses/cash/goals yet */
+  isEmpty?: boolean
+}
+
+/** No activity yet — do not invent emergency-fund math from zeros. */
+export function isEmptyProfile(p: FinancialProfile): boolean {
+  return (
+    p.monthlyIncome <= 0 &&
+    p.monthlyExpenses <= 0 &&
+    p.cashBalance <= 0 &&
+    p.investments <= 0 &&
+    p.creditBalance <= 0 &&
+    p.highInterestDebt <= 0 &&
+    p.totalBudget <= 0 &&
+    p.goals.length === 0 &&
+    Object.keys(p.spendByCategory).length === 0
+  )
+}
+
+function emptyOnboardingBundle(profile: FinancialProfile): DecisionBundle {
+  const disclaimer =
+    "FinSight provides educational decision support, not personalized investment advice from a SEBI-registered adviser."
+
+  const health: HealthScorecard = {
+    score: 0,
+    label: "Add data to score",
+    drivers: [
+      {
+        id: "savings",
+        label: "Savings rate",
+        score: 0,
+        weight: 0.25,
+        contribution: 0,
+        detail: "Add income and expenses to calculate",
+      },
+      {
+        id: "emergency",
+        label: "Emergency fund",
+        score: 0,
+        weight: 0.2,
+        contribution: 0,
+        detail: "Needs monthly spend + cash balance",
+      },
+      {
+        id: "credit",
+        label: "Credit utilization",
+        score: 0,
+        weight: 0.2,
+        contribution: 0,
+        detail: "Add credit limit/balance when available",
+      },
+      {
+        id: "debt",
+        label: "Debt burden",
+        score: 0,
+        weight: 0.15,
+        contribution: 0,
+        detail: "No debt recorded yet",
+      },
+      {
+        id: "goals",
+        label: "Goal progress",
+        score: 0,
+        weight: 0.1,
+        contribution: 0,
+        detail: "Create a goal to track progress",
+      },
+      {
+        id: "budget",
+        label: "Budget discipline",
+        score: 0,
+        weight: 0.1,
+        contribution: 0,
+        detail: "Set a monthly budget to start",
+      },
+    ],
+    topMover: "Your account is empty. Add transactions, a budget, or a goal to unlock personalized moves.",
+  }
+
+  const starterMove: DecisionAction = {
+    id: "onboarding-add-data",
+    kind: "budget",
+    priority: 100,
+    title: "Add your first money data",
+    action: "Log income/expenses, set a budget, or create a savings goal — then we’ll rank real next steps.",
+    why: "There’s nothing to analyze yet. Recommendations need your numbers, not placeholders.",
+    impact: "Unlocks health score, risk radar, and invest guidance tailored to you.",
+    effort: "now",
+    severity: "info",
+    scoreDelta: 0,
+    inputs: { empty: 1 },
+  }
+
+  return {
+    profile,
+    health,
+    actions: [starterMove],
+    todaysMoves: [starterMove],
+    risks: [],
+    invest: {
+      allowed: false,
+      blockReason: "Add income, expenses, and balances first. Investing suggestions need a real surplus picture.",
+      surplusInr: 0,
+      emergencyGapInr: 0,
+      highInterestDebtInr: 0,
+      headline: "No invest guidance yet",
+      why: "Start by adding transactions or a budget so FinSight can see cashflow.",
+      options: [],
+      disclaimer,
+    },
+    disclaimer,
+    isEmpty: true,
+  }
 }
 
 export function runDecisionEngine(profile: FinancialProfile): DecisionBundle {
+  if (isEmptyProfile(profile)) {
+    return emptyOnboardingBundle(profile)
+  }
+
   const health = buildHealthScorecard(profile)
   const actions = buildActions(profile, health)
   const risks = buildRisks(profile, actions)
@@ -693,10 +810,39 @@ export function runDecisionEngine(profile: FinancialProfile): DecisionBundle {
     invest,
     disclaimer:
       "FinSight provides educational decision support, not personalized investment advice from a SEBI-registered adviser.",
+    isEmpty: false,
   }
 }
 
 /** Demo-rich INR profile that triggers debt-vs-invest and EF logic for demos */
+/** Empty / starter profile for real signup users (no fake demo numbers). */
+export function starterFinancialProfile(
+  month: string,
+  partial?: Partial<FinancialProfile>
+): FinancialProfile {
+  return {
+    month,
+    currency: "INR",
+    monthlyIncome: 0,
+    monthlyExpenses: 0,
+    totalBudget: 0,
+    cashBalance: 0,
+    investments: 0,
+    creditLimit: 0,
+    creditBalance: 0,
+    highInterestDebt: 0,
+    savingsYieldPct: 6.5,
+    debtInterestPct: 9,
+    liquidYieldPct: 6.8,
+    equityIllustrativePct: 12,
+    emergencyMonthsTarget: 6,
+    goals: [],
+    spendByCategory: {},
+    ...partial,
+  }
+}
+
+/** Rich demo profile — only for the seeded demo account. */
 export function demoFinancialProfile(month: string): FinancialProfile {
   return {
     month,

@@ -174,7 +174,8 @@ export function GoalsClient() {
                   <div>
                     <div className="text-sm font-semibold tracking-tight">{g.title}</div>
                     <div className="mt-1 text-xs text-muted-foreground">
-                      ${Math.round(g.currentAmount)} / ${Math.round(g.targetAmount)} • {Math.round(pct)}%
+                      ₹{Math.round(g.currentAmount).toLocaleString("en-IN")} / ₹
+                      {Math.round(g.targetAmount).toLocaleString("en-IN")} • {Math.round(pct)}%
                     </div>
                   </div>
                   <Button variant="ghost" size="icon" className="rounded-2xl" onClick={() => remove(g.id)}>

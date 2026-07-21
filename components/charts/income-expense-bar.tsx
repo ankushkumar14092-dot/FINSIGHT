@@ -8,6 +8,15 @@ export function IncomeExpenseBar({
   data: Array<{ day: string; income: number; expense: number }>
 }) {
   const chartData = data.slice(-14)
+  const hasActivity = chartData.some((d) => d.income > 0 || d.expense > 0)
+
+  if (!hasActivity) {
+    return (
+      <div className="flex h-[260px] w-full items-center justify-center text-sm text-muted-foreground">
+        No income or expenses yet — add a transaction to see activity.
+      </div>
+    )
+  }
 
   return (
     <div className="h-[260px] w-full">

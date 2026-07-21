@@ -4,7 +4,7 @@ const BudgetSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, required: true, index: true, ref: "User" },
     month: { type: String, required: true, index: true }, // YYYY-MM
-    totalBudget: { type: Number, required: true, default: 2000, min: 0 },
+    totalBudget: { type: Number, required: true, default: 0, min: 0 },
     categoryBudgets: { type: Map, of: Number, default: {} },
   },
   { timestamps: true }

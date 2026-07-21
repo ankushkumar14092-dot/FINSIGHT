@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 
+import { getDecisionBundle } from "@/lib/financial-context"
 import { getAuthPayload } from "@/lib/request-auth"
 import { monthKey } from "@/utils/time"
 
@@ -12,45 +13,33 @@ export async function GET(req: Request) {
   const url = new URL(req.url)
   const month = url.searchParams.get("month") ?? monthKey()
 
-  // Mock notifications
-  const mockNotifications = [
-    {
-      id: "1",
-      type: "budget_alert" as const,
-      title: "Budget Alert",
-      message: "You've spent $1,680 out of your $2,000 budget for February",
-      read: false,
-      createdAt: new Date(Date.now() - 86400000),
-    },
-    {
-      id: "2",
-      type: "milestone" as const,
-      title: "Savings Milestone",
-      message: "Great job! You've saved $1,800 this month",
-      read: false,
-      createdAt: new Date(Date.now() - 86400000 * 2),
-    },
-    {
-      id: "3",
-      type: "investment" as const,
-      title: "Portfolio Update",
-      message: "Your investment portfolio grew by 2.3% this month",
-      read: true,
-      createdAt: new Date(Date.now() - 86400000 * 5),
-    },
-    {
-      id: "4",
-      type: "expense_spike" as const,
-      title: "Expense Alert",
-      message: "Your food spending increased by 15% compared to last month",
-      read: true,
-      createdAt: new Date(Date.now() - 86400000 * 7),
-    },
-  ]
+  const bundle = await getDecisionBundle(auth.sub, month)
+
+  if (bundle.isEmpty) {
+    return NextResponse.json({ month, notifications: [] })
+  }
+
+  // Derived from this user's risks/actions only — no canned demo copy
+  const fromRisks = bundle.risks.map((r) => ({
+    id: `risk-${r.id}`,
+    type: r.severity === "danger" ? ("budget_alert" as const) : ("milestone" as const),
+    title: r.title,
+    message: r.message,
+    read: false,
+    createdAt: new Date(),
+  }))
+
+  const fromMoves = bundle.todaysMoves.slice(0, 2).map((m) => ({
+    id: `move-${m.id}`,
+    type: "investment" as const,
+    title: m.title,
+    message: m.action,
+    read: false,
+    createdAt: new Date(),
+  }))
 
   return NextResponse.json({
-    notifications: mockNotifications,
+    month,
+    notifications: [...fromRisks, ...fromMoves].slice(0, 8),
   })
 }
-
-

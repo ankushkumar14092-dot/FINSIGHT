@@ -20,8 +20,16 @@ export function TodaysMoves({ moves, disclaimer }: { moves: DecisionAction[]; di
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Priority</p>
-            <h2 className="mt-1 font-display text-2xl tracking-tight sm:text-3xl">Today&apos;s 3 moves</h2>
-            <p className="mt-1 text-sm text-muted-foreground">What you should do now — with the why attached.</p>
+            <h2 className="mt-1 font-display text-2xl tracking-tight sm:text-3xl">
+              {moves.length === 1 && moves[0]?.id === "onboarding-add-data"
+                ? "Get started"
+                : "Today's 3 moves"}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {moves.length === 1 && moves[0]?.id === "onboarding-add-data"
+                ? "Add real money data first — we won’t invent recommendations from zeros."
+                : "What you should do now — with the why attached."}
+            </p>
           </div>
           <Badge variant="outline" className="rounded-lg border-primary/30 text-primary">
             Decision layer

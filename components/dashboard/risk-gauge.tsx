@@ -7,11 +7,13 @@ import { cn } from "@/lib/utils"
 export function RiskGauge({
   value,
   className,
+  empty = false,
 }: {
   value: number // 0-100, higher = riskier
   className?: string
+  empty?: boolean
 }) {
-  const v = Math.max(0, Math.min(100, value))
+  const v = empty ? 0 : Math.max(0, Math.min(100, value))
   const size = 220
   const stroke = 14
   const r = (size - stroke) / 2
@@ -20,13 +22,23 @@ export function RiskGauge({
   const progress = half * (v / 100)
   const dashArray = `${progress} ${c}`
 
-  const label = v >= 75 ? "High Risk" : v >= 45 ? "Medium Risk" : v >= 20 ? "Low Risk" : "Very Low"
+  const label = empty
+    ? "No data yet"
+    : v >= 75
+      ? "High Risk"
+      : v >= 45
+        ? "Medium Risk"
+        : v >= 20
+          ? "Low Risk"
+          : "Very Low"
   
   // Determine color based on risk level
-  let fillColor = "#10b981" // Green - Low risk
-  if (v >= 75) fillColor = "#ef4444" // Red - High risk
-  else if (v >= 45) fillColor = "#f59e0b" // Amber - Medium risk
-  else if (v >= 20) fillColor = "#06b6d4" // Cyan - Low risk
+  let fillColor = empty ? "hsl(var(--muted-foreground))" : "#10b981" // Green - Low risk
+  if (!empty) {
+    if (v >= 75) fillColor = "#ef4444" // Red - High risk
+    else if (v >= 45) fillColor = "#f59e0b" // Amber - Medium risk
+    else if (v >= 20) fillColor = "#06b6d4" // Cyan - Low risk
+  }
 
   return (
     <div className={cn("relative h-[220px] w-full", className)}>

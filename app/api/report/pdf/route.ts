@@ -43,15 +43,19 @@ export async function GET(req: Request) {
     spendByCategory[t.category] = (spendByCategory[t.category] ?? 0) + t.amount
   }
 
-  const insights = generateInsights({
-    month,
-    budgetTotal: budget?.totalBudget ?? 2000,
-    incomeTotal,
-    expensesTotal,
-    creditLimit: user.creditLimit ?? 0,
-    creditBalance: user.creditBalance ?? 0,
-    spendByCategory,
-  }).slice(0, 4)
+  const budgetTotal = budget?.totalBudget ?? 0
+  const insights =
+    incomeTotal > 0 || expensesTotal > 0 || budgetTotal > 0
+      ? generateInsights({
+          month,
+          budgetTotal,
+          incomeTotal,
+          expensesTotal,
+          creditLimit: user.creditLimit ?? 0,
+          creditBalance: user.creditBalance ?? 0,
+          spendByCategory,
+        }).slice(0, 4)
+      : []
 
   const pdf = await PDFDocument.create()
   const page = pdf.addPage([595.28, 841.89]) // A4
@@ -75,11 +79,15 @@ export async function GET(req: Request) {
   y -= 22
 
   // KPI strip
+  const creditUtilPct =
+    (user.creditLimit ?? 0) > 0
+      ? Math.round(((user.creditBalance ?? 0) / (user.creditLimit ?? 1)) * 100)
+      : 0
   const kpi = [
-    ["Income", `$${Math.round(incomeTotal)}`],
-    ["Expenses", `$${Math.round(expensesTotal)}`],
-    ["Budget", `$${Math.round(budget?.totalBudget ?? 2000)}`],
-    ["Credit Util.", `${Math.round(((user.creditBalance ?? 0) / Math.max(1, user.creditLimit ?? 1)) * 100)}%`],
+    ["Income", `₹${Math.round(incomeTotal).toLocaleString("en-IN")}`],
+    ["Expenses", `₹${Math.round(expensesTotal).toLocaleString("en-IN")}`],
+    ["Budget", `₹${Math.round(budgetTotal).toLocaleString("en-IN")}`],
+    ["Credit Util.", `${creditUtilPct}%`],
   ]
 
   const boxW = (right - left) / 2 - 10
@@ -118,7 +126,7 @@ export async function GET(req: Request) {
 
   for (const t of txns) {
     const date = new Date(t.occurredAt).toISOString().slice(0, 10)
-    const amt = `${t.type === "expense" ? "-" : "+"}$${Math.round(t.amount)}`
+    const amt = `${t.type === "expense" ? "-" : "+"}₹${Math.round(t.amount).toLocaleString("en-IN")}`
     const row = [date, String(t.category), String(t.merchant || "—"), String(t.type), amt]
     row.forEach((cell, idx) => {
       page.drawText(cell.slice(0, 26), { x: colX[idx], y, size: 10, font, color: rgb(0.18, 0.18, 0.22) })
